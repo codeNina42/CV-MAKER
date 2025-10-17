@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pro CV Maker — ATS‑Ready</title>
+<style>
+  :root{
+    --bg:#0b111b; --panel:#111a2b; --ink:#eef3ff; --muted:#a9b4c8; --ring:#3b82f6;
+    --line:#1e2a44; --card:#0e1626; --ok:#16a34a; --warn:#f59e0b; --err:#ef4444;
+    --paper:#ffffff; --ink2:#101623; --accent:#0ea5e9;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font:14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;background:linear-gradient(180deg,#080e18,#0b111b 30%,#0d1320);color:var(--ink)}
+  .wrap{display:grid;grid-template-columns:360px 1fr;gap:16px;height:100%}
+  @media (max-width:1100px){.wrap{grid-template-columns:1fr;}}
+
+  /* sidebar */
+  .sidebar{padding:16px;overflow:auto;background:linear-gradient(180deg,#0b1324,#0b1324),radial-gradient(60% 60% at 0% 0%,rgba(14,165,233,.08),transparent 70%);border-right:1px solid var(--line)}
+  h1{margin:0 0 8px;font-size:18px;letter-spacing:.3px}
+  .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+  .section{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;margin:10px 0;box-shadow:0 0 0 1px rgba(255,255,255,.02) inset}
+  .section h2{font-size:13px;margin:0 0 6px;color:#dce6ff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row{display:flex;gap:8px}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="month"], textarea, select{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0b1324;color:var(--ink);
+    outline:none;box-shadow:0 0 0 0 rgba(59,130,246,0);transition:box-shadow .15s,border-color .15s
+  }
+  textarea{min-height:86px;resize:vertical}
+  input:focus, textarea:focus, select:focus{border-color:#2b3f7a;box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+  .btn{appearance:none;border:1px solid var(--line);background:#0b1324;color:var(--ink);padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+  .btn:hover{border-color:#2b3f7a}
+  .btn.primary{background:linear-gradient(180deg,#2563eb,#1d4ed8);border-color:#1e3a8a}
+  .btn.ghost{background:transparent}
+  .btn.warn{background:#3b2a0a;border-color:#7c5e1a}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+  /* preview */
+  .previewWrap{padding:16px;overflow:auto}
+  .board{display:grid;grid-template-columns:1fr;gap:16px}
+  .paper{background:var(--paper);color:var(--ink2);border-radius:16px;padding:32px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .resume{max-width:900px;margin:0 auto}
+  .hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #e6ebf5;padding-bottom:14px}
+  .name{font-size:28px;font-weight:800;letter-spacing:.3px}
+  .title{color:#3b4a69;margin-top:2px}
+  .contact{font-size:12px;color:#384968;text-align:right}
+  .contact a{color:#1e3a8a;text-decoration:none}
+  .sectionR{margin-top:18px}
+  .sectionR h3{font-size:14px;color:#0c2340;margin:0 0 8px;text-transform:uppercase;letter-spacing:.8px}
+  .item{margin:10px 0}
+  .roleRow{display:flex;justify-content:space-between;gap:12px}
+  .role{font-weight:700}
+  .org{color:#1f3a6e;font-weight:600}
+  .dateLoc{color:#475a7f;font-size:12px;white-space:nowrap}
+  ul.bul{margin:6px 0 0 18px}
+  ul.bul li{margin:4px 0}
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid #dbe3f3;margin:4px 6px 0 0;font-size:12px}
+
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* Print styles */
+  @media print{
+    body{background:#fff}
+    .wrap{display:block}
+    .sidebar{display:none}
+    .previewWrap{padding:0}
+    .paper{box-shadow:none;border-radius:0}
+    .resume{max-width:100%}
+  }
+
+  /* Small helper */
+  .hint{font-size:11px;color:var(--muted)}
+  .hr{height:1px;background:var(--line);margin:10px 0}
+  .tagInput{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#0b1324}
+  .tagInput input{flex:1;border:none;background:transparent;padding:6px 8px}
+  .tag{background:#12203b;border:1px solid #22345c;border-radius:999px;padding:6px 8px;font-size:12px;display:flex;gap:6px;align-items:center}
+  .tag button{border:none;background:transparent;color:#9fb0d1;cursor:pointer}
+
+  .switch{display:inline-flex;align-items:center;gap:8px}
+  .switch input{accent-color:#2563eb}
+
+  .footerNote{color:var(--muted);font-size:12px;margin-top:8px}
+
+  /* Modal */
+  #pasteModal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:9999}
+  #pasteCard{width:min(720px,95vw);background:#0b1324;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  #pasteArea{width:100%;min-height:260px;border-radius:10px;background:#0e1626;color:var(--ink);border:1px solid var(--line);padding:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="sidebar">
+    <h1>Pro CV Maker</h1>
+    <div class="sub">ATS‑ready. Print to PDF. JSON import/export. Optimized for FAANG‑style apps.</div>
+
+    <div class="toolbar">
+      <button class="btn primary" id="btnPrint">Download PDF</button>
+      <button class="btn" id="btnExport">Export JSON</button>
+      <label class="btn ghost" for="importJson">Import JSON</label>
+      <input id="importJson" type="file" accept="application/json" style="display:none" />
+      <button class="btn" id="btnPaste">Paste JSON</button>
+      <button class="btn warn" id="btnClear">Clear</button>
+    </div>
+
+    <div class="toolbar">
+      <label class="switch"><input type="checkbox" id="toggleATS"/> ATS single‑column</label>
+      <label class="switch"><input type="checkbox" id="toggleTheme"/> Light preview</label>
+    </div>
+
+    <div class="section">
+      <h2>Header</h2>
+      <div class="grid">
+        <div><label>Full name</label><input id="name" type="text" placeholder="Jane Doe"/></div>
+        <div><label>Headline / Title</label><input id="headline" type="text" placeholder="Software Engineer"/></div>
+      </div>
+      <div class="grid" style="margin-top:8px">
+        <div><label>Email</label><input id="email" type="email" placeholder="jane@domain.com"/></div>
+        <div><label>Phone</label><input id="phone" type="tel" placeholder="+8801XXXXXXXXX"/></div>
+      </div>
+      <div class="grid" style="margin-top:8px">
+        <div><label>Location</label><input id="location" type="text" placeholder="Dhaka, Bangladesh"/></div>
+        <div><label>Website / Portfolio</label><input id="website" type="url" placeholder="https://example.com"/></div>
+      </div>
+      <div class="grid" style="margin-top:8px">
+        <div><label>LinkedIn</label><input id="linkedin" type="url" placeholder="https://linkedin.com/in/..."/></div>
+        <div><label>GitHub</label><input id="github" type="url" placeholder="https://github.com/..."/></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Professional Summary</h2>
+      <textarea id="summary" placeholder="2–4 lines: impact, tech stack, domain, metrics."></textarea>
+      <div class="hint">Tip: quantify impact (latency ↓30%, cost ↓20%, MAU ↑150k).</div>
+    </div>
+
+    <div class="section" id="skillsSec">
+      <h2>Skills</h2>
+      <div class="tagInput" id="skillsBox">
+        <input id="skillInput" type="text" placeholder="Type skill and press Enter"/>
+      </div>
+      <div class="hint">Keep to core keywords recruiters search for (e.g., .NET, Azure, React, SQL).</div>
+    </div>
+
+    <div class="section" id="expSec">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2>Experience</h2>
+        <button class="btn" id="addExp">+ Add</button>
+      </div>
+      <div id="expList"></div>
+    </div>
+
+    <div class="section" id="eduSec">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2>Education</h2>
+        <button class="btn" id="addEdu">+ Add</button>
+      </div>
+      <div id="eduList"></div>
+    </div>
+
+    <div class="section" id="projSec">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2>Projects</h2>
+        <button class="btn" id="addProj">+ Add</button>
+      </div>
+      <div id="projList"></div>
+      <div class="footerNote">All changes auto‑save to your browser (local only).</div>
+    </div>
+
+  </aside>
+
+  <main class="previewWrap">
+    <div class="board">
+      <section class="paper" id="paper">
+        <article class="resume" id="resume">
+          <header class="hdr">
+            <div>
+              <div class="name" id="pv_name">Your Name</div>
+              <div class="title" id="pv_headline">Job Title</div>
+            </div>
+            <div class="contact" id="pv_contact"></div>
+          </header>
+
+          <section class="sectionR" id="pv_summarySec" style="display:none">
+            <h3>Professional Summary</h3>
+            <div id="pv_summary"></div>
+          </section>
+
+          <section class="sectionR" id="pv_skillsSec" style="display:none">
+            <h3>Skills</h3>
+            <div class="badges" id="pv_skills"></div>
+          </section>
+
+          <section class="sectionR" id="pv_expSec" style="display:none">
+            <h3>Experience</h3>
+            <div id="pv_exp"></div>
+          </section>
+
+          <section class="sectionR" id="pv_projSec" style="display:none">
+            <h3>Projects</h3>
+            <div id="pv_proj"></div>
+          </section>
+
+          <section class="sectionR" id="pv_eduSec" style="display:none">
+            <h3>Education</h3>
+            <div id="pv_edu"></div>
+          </section>
+        </article>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Paste JSON Modal -->
+<div id="pasteModal">
+  <div id="pasteCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <div style="font-weight:700">Paste exported JSON</div>
+      <button class="btn" id="pasteClose" title="Close">×</button>
+    </div>
+    <textarea id="pasteArea" placeholder='Paste the content of your exported "cv.json" here'></textarea>
+    <div class="row" style="justify-content:flex-end;margin-top:10px;gap:8px">
+      <button class="btn" id="pasteApply">Import</button>
+    </div>
+    <div class="hint">Tip: Only JSON exported from this tool (or matching the schema below) will import cleanly.</div>
+  </div>
+</div>
+
+<template id="expTpl">
+  <div class="section" data-type="exp">
+    <div class="grid">
+      <div><label>Company</label><input data-k="company" type="text" placeholder="Meta"/></div>
+      <div><label>Role</label><input data-k="role" type="text" placeholder="Software Engineer"/></div>
+    </div>
+    <div class="grid" style="margin-top:8px">
+      <div><label>Location</label><input data-k="location" type="text" placeholder="Dhaka, BD"/></div>
+      <div class="row" style="gap:8px">
+        <div style="flex:1"><label>Start</label><input data-k="start" type="month"/></div>
+        <div style="flex:1"><label>End</label><input data-k="end" type="month"/></div>
+      </div>
+    </div>
+    <div style="margin-top:8px"><label>Bullets (one per line)</label><textarea data-k="bullets" placeholder="Shipped X using Y; reduced Z by 30%\nLed A cross‑team initiative ..."></textarea></div>
+    <div class="row" style="margin-top:8px;justify-content:space-between">
+      <div class="hint">Keep to 3–5 bullets. Start with strong verbs. Add metrics.</div>
+      <button class="btn" data-action="remove">Remove</button>
+    </div>
+  </div>
+</template>
+
+<template id="eduTpl">
+  <div class="section" data-type="edu">
+    <div class="grid">
+      <div><label>School</label><input data-k="school" type="text" placeholder="Western Sydney University"/></div>
+      <div><label>Degree</label><input data-k="degree" type="text" placeholder="BSc in CSE"/></div>
+    </div>
+    <div class="grid" style="margin-top:8px">
+      <div><label>Dates</label><input data-k="dates" type="text" placeholder="2019 – 2023"/></div>
+      <div><label>Location</label><input data-k="location" type="text" placeholder="Sydney, AU"/></div>
+    </div>
+    <div style="margin-top:8px"><label>Notes (GPA, awards)</label><textarea data-k="notes" placeholder="CGPA 3.9/4.0; Dean's List"></textarea></div>
+    <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn" data-action="remove">Remove</button></div>
+  </div>
+</template>
+
+<template id="projTpl">
+  <div class="section" data-type="proj">
+    <div class="grid">
+      <div><label>Project</label><input data-k="name" type="text" placeholder="Pelvix App"/></div>
+      <div><label>Stack / Role</label><input data-k="stack" type="text" placeholder="React, .NET — Lead Dev"/></div>
+    </div>
+    <div class="grid" style="margin-top:8px">
+      <div><label>Link</label><input data-k="link" type="url" placeholder="https://..."/></div>
+      <div><label>Dates</label><input data-k="dates" type="text" placeholder="2024 – Present"/></div>
+    </div>
+    <div style="margin-top:8px"><label>Highlights (one per line)</label><textarea data-k="bullets" placeholder="Scaled to 50k MAU\nCut infra cost 22% by ..."></textarea></div>
+    <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn" data-action="remove">Remove</button></div>
+  </div>
+</template>
+
+<script>
+(function(){
+  const $ = (sel, ctx=document)=>ctx.querySelector(sel);
+  const $$ = (sel, ctx=document)=>Array.from(ctx.querySelectorAll(sel));
+  const state = {
+    header:{name:"", headline:"", email:"", phone:"", location:"", website:"", linkedin:"", github:""},
+    summary:"",
+    skills:[],
+    experience:[],
+    education:[],
+    projects:[],
+    ats:false,
+    light:false
+  };
+  const LS_KEY = 'cvMakerV1';
+
+  //—— Normalizer shared by file-import & paste-import
+  function normalize(data){
+    const def = {header:{name:"",headline:"",email:"",phone:"",location:"",website:"",linkedin:"",github:""},summary:"",skills:[],experience:[],education:[],projects:[],ats:false,light:false};
+    const out = Object.assign({}, def, data||{});
+    out.header = Object.assign({}, def.header, out.header||{});
+    out.skills = Array.isArray(out.skills)? out.skills.filter(Boolean) : [];
+    ['experience','education','projects'].forEach(k=>{ out[k] = Array.isArray(out[k])? out[k]: []; });
+    return out;
+  }
+  window.applyImportedJson = function(data){
+    const norm = normalize(data);
+    Object.assign(state, norm);
+    hydrateForm(); render(); save();
+  };
+
+  //—— Utility
+  const save = ()=>{ localStorage.setItem(LS_KEY, JSON.stringify(state)); };
+  const load = ()=>{ try{ Object.assign(state, JSON.parse(localStorage.getItem(LS_KEY)||'{}')); }catch(e){} };
+  const fmtDate = (m)=> m ? m.replace('-', '/') : '';
+  const nonEmpty = (s)=> s && String(s).trim().length>0;
+
+  //—— Form bindings (Header)
+  const headerIds = ['name','headline','email','phone','location','website','linkedin','github'];
+  headerIds.forEach(id=>{
+    const el = $('#'+id);
+    el.addEventListener('input', ()=>{ state.header[id]=el.value; render(); save(); });
+  });
+
+  //—— Summary
+  const summaryEl = $('#summary');
+  summaryEl.addEventListener('input', ()=>{ state.summary = summaryEl.value; render(); save(); });
+
+  //—— Skills (tag input)
+  const skillsBox = $('#skillsBox');
+  const skillInput = $('#skillInput');
+  const addSkill = (txt)=>{
+    const v = (txt||'').trim();
+    if(!v) return; if(state.skills.includes(v)) return; state.skills.push(v); render(); save(); skillInput.value='';
+  };
+  skillInput.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter'){ e.preventDefault(); addSkill(skillInput.value); }
+    if(e.key==='Backspace' && !skillInput.value && state.skills.length){ state.skills.pop(); render(); save(); }
+  });
+  skillsBox.addEventListener('click', (e)=>{ if(e.target.dataset && e.target.dataset.kill){ const v=e.target.dataset.kill; state.skills=state.skills.filter(s=>s!==v); render(); save(); }});
+
+  //—— Dynamic lists
+  const addBtn = (id, tplId, listKey, mountId)=>{
+    $(id).addEventListener('click', ()=>{ state[listKey].push({}); render(); save(); });
+    return {tpl: $('#'+tplId), mount: $('#'+mountId)};
+  };
+  const {tpl:expTpl, mount:expList} = addBtn('#addExp','expTpl','experience','expList');
+  const {tpl:eduTpl, mount:eduList} = addBtn('#addEdu','eduTpl','education','eduList');
+  const {tpl:projTpl, mount:projList} = addBtn('#addProj','projTpl','projects','projList');
+
+  function attachItemUI(listKey, tpl, mount, spec){
+    mount.innerHTML='';
+    state[listKey].forEach((item, idx)=>{
+      const node = tpl.content.firstElementChild.cloneNode(true);
+      spec.fields.forEach(k=>{
+        const el = node.querySelector(`[data-k="${k}"]`);
+        if(el){ el.value = item[k]||''; el.addEventListener('input',()=>{ item[k]=el.value; render(); save(); }); }
+      });
+      const removeBtn = node.querySelector('[data-action="remove"]');
+      removeBtn.addEventListener('click', ()=>{ state[listKey].splice(idx,1); render(); save(); });
+      mount.appendChild(node);
+    });
+  }
+
+  //—— Toggles
+  $('#toggleATS').addEventListener('change', (e)=>{ state.ats = e.target.checked; render(); save(); });
+  $('#toggleTheme').addEventListener('change', (e)=>{ state.light = e.target.checked; render(); save(); });
+
+  //—— Export/Import/Clear/Print
+  $('#btnExport').addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cv.json'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  $('#importJson').addEventListener('change', (e)=>{
+    const f = e.target.files[0]; if(!f) return; const r=new FileReader();
+    r.onload=()=>{ try{ applyImportedJson(JSON.parse(r.result)); }catch(err){ alert('Invalid JSON: '+ (err?.message||'parse error')); } };
+    r.readAsText(f);
+  });
+  $('#btnClear').addEventListener('click', ()=>{ if(confirm('Clear all data?')){ localStorage.removeItem(LS_KEY); location.reload(); } });
+  $('#btnPrint').addEventListener('click', ()=>{ window.print(); });
+
+  //—— Paste JSON modal
+  const modal = document.getElementById('pasteModal');
+  const area = document.getElementById('pasteArea');
+  document.getElementById('btnPaste').addEventListener('click', ()=>{ modal.style.display='flex'; area.focus(); });
+  document.getElementById('pasteClose').addEventListener('click', ()=>{ modal.style.display='none'; });
+  document.getElementById('pasteApply').addEventListener('click', ()=>{
+    try{ const data = JSON.parse(area.value); applyImportedJson(data); modal.style.display='none'; area.value=''; }
+    catch(err){ alert('Invalid JSON: '+(err?.message||'parse error')); }
+  });
+
+  //—— Rendering preview
+  function renderContact(){
+    const bits = [];
+    if(nonEmpty(state.header.email)) bits.push(`<a href="mailto:${escapeHtml(state.header.email)}">${escapeHtml(state.header.email)}</a>`);
+    if(nonEmpty(state.header.phone)) bits.push(escapeHtml(state.header.phone));
+    if(nonEmpty(state.header.location)) bits.push(escapeHtml(state.header.location));
+    if(nonEmpty(state.header.website)) bits.push(`<a href="${escapeAttr(state.header.website)}">Website</a>`);
+    if(nonEmpty(state.header.linkedin)) bits.push(`<a href="${escapeAttr(state.header.linkedin)}">LinkedIn</a>`);
+    if(nonEmpty(state.header.github)) bits.push(`<a href="${escapeAttr(state.header.github)}">GitHub</a>`);
+    $('#pv_contact').innerHTML = bits.join(' · ');
+  }
+
+  function render(){
+    // header
+    $('#pv_name').textContent = nonEmpty(state.header.name) ? state.header.name : 'Your Name';
+    $('#pv_headline').textContent = nonEmpty(state.header.headline) ? state.header.headline : 'Job Title';
+    renderContact();
+
+    // summary
+    const hasSummary = nonEmpty(state.summary);
+    $('#pv_summarySec').style.display = hasSummary ? '' : 'none';
+    $('#pv_summary').textContent = state.summary;
+
+    // skills
+    $('#pv_skillsSec').style.display = state.skills.length? '' : 'none';
+    $('#pv_skills').innerHTML = state.skills.map(s=>`<span class="pill">${escapeHtml(s)}</span>`).join('');
+
+    // experience
+    attachItemUI('experience', expTpl, expList, {fields:['company','role','location','start','end','bullets']});
+    const exp = $('#pv_exp');
+    exp.innerHTML = '';
+    if(state.experience.length){ $('#pv_expSec').style.display=''; } else { $('#pv_expSec').style.display='none'; }
+    state.experience.forEach(e=>{
+      const bullets = (e.bullets||'').split(/\n+/).filter(nonEmpty);
+      const div = document.createElement('div'); div.className='item';
+      div.innerHTML = `
+        <div class="roleRow">
+          <div><span class="role">${escapeHtml(e.role||'')}</span> · <span class="org">${escapeHtml(e.company||'')}</span></div>
+          <div class="dateLoc">${escapeHtml([fmtDate(e.start), fmtDate(e.end)].filter(nonEmpty).join(' – '))}${e.location? ' · '+escapeHtml(e.location):''}</div>
+        </div>
+        ${bullets.length? `<ul class="bul">${bullets.map(b=>`<li>${escapeHtml(b)}</li>`).join('')}</ul>`:''}
+      `;
+      exp.appendChild(div);
+    });
+
+    // projects
+    attachItemUI('projects', projTpl, projList, {fields:['name','stack','link','dates','bullets']});
+    const pvProj = $('#pv_proj'); pvProj.innerHTML='';
+    if(state.projects.length){ $('#pv_projSec').style.display=''; } else { $('#pv_projSec').style.display='none'; }
+    state.projects.forEach(p=>{
+      const bullets = (p.bullets||'').split(/\n+/).filter(nonEmpty);
+      const lineLeft = `<span class="role">${escapeHtml(p.name||'')}</span>${p.stack? ' · <span class="org">'+escapeHtml(p.stack)+'</span>':''}`;
+      const link = nonEmpty(p.link) ? `<a href="${escapeAttr(p.link)}">Link</a>` : '';
+      const div=document.createElement('div'); div.className='item';
+      div.innerHTML = `
+        <div class="roleRow"><div>${lineLeft}</div><div class="dateLoc">${escapeHtml(p.dates||'')} ${link? ' · '+link:''}</div></div>
+        ${bullets.length? `<ul class="bul">${bullets.map(b=>`<li>${escapeHtml(b)}</li>`).join('')}</ul>`:''}
+      `;
+      pvProj.appendChild(div);
+    });
+
+    // education
+    attachItemUI('education', eduTpl, eduList, {fields:['school','degree','dates','location','notes']});
+    const ed = $('#pv_edu'); ed.innerHTML='';
+    if(state.education.length){ $('#pv_eduSec').style.display=''; } else { $('#pv_eduSec').style.display='none'; }
+    state.education.forEach(edx=>{
+      const div=document.createElement('div'); div.className='item';
+      div.innerHTML = `
+        <div class="roleRow"><div><span class="role">${escapeHtml(edx.school||'')}</span> · <span class="org">${escapeHtml(edx.degree||'')}</span></div>
+        <div class="dateLoc">${escapeHtml(edx.dates||'')}${edx.location? ' · '+escapeHtml(edx.location):''}</div></div>
+        ${nonEmpty(edx.notes)? `<ul class="bul"><li>${escapeHtml(edx.notes)}</li></ul>`:''}
+      `;
+      ed.appendChild(div);
+    });
+
+    // layout toggles
+    const resume = $('#resume');
+    resume.style.maxWidth = state.ats ? '700px' : '900px';
+
+    // theme
+    document.body.style.background = state.light ? '#e6ebf5' : '';
+    $('#paper').style.background = state.light ? '#ffffff' : 'var(--paper)';
+  }
+
+  function hydrateForm(){
+    headerIds.forEach(id=>{ const el=$('#'+id); el.value = state.header[id]||''; });
+    summaryEl.value = state.summary||'';
+    // rebuild tags UI
+    renderSkillTokens();
+    $('#toggleATS').checked = !!state.ats;
+    $('#toggleTheme').checked = !!state.light;
+  }
+
+  function escapeHtml(s){ return String(s).replace(/[&<>\"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
+  function escapeAttr(s){ return String(s).replace(/[\"']/g, m=>({"\"":"&quot;","'":"&#39;"}[m])); }
+
+  //—— Init with sample for first run
+  function seedIfEmpty(){
+    const isEmpty = !localStorage.getItem(LS_KEY);
+    if(isEmpty){
+      Object.assign(state, {
+        header:{name:'Your Name', headline:'Software Engineer', email:'you@example.com', phone:'+8801XXXXXXXXX', location:'Dhaka, Bangladesh', website:'', linkedin:'', github:''},
+        summary:'Full‑stack engineer with 3+ years building high‑impact features in .NET/React. Owns end‑to‑end delivery, improves reliability, and ships measurable outcomes.',
+        skills:['C#/.NET','ASP.NET Core','SQL','React','JavaScript','Azure','Microservices','CI/CD'],
+        experience:[
+          {company:'Techpek', role:'Software Engineer', location:'Dhaka, BD', start:'2023-01', end:'2025-10', bullets:'Built subscription platform serving 50k+ MAU\nReduced page latency 35% via caching & async pipelines\nLed migration to Azure DevOps; cut deploy time 60%'}
+        ],
+        education:[{school:'WSU', degree:'MGSJ (in progress)', dates:'2025 – 2026', location:'Sydney, AU', notes:'Coursework: security, policy, analytics'}],
+        projects:[{name:'Pelvix', stack:'React, .NET, Supabase', link:'https://example.com', dates:'2024 – Present', bullets:'Kegel training app with paywall & analytics\nImproved conversion +18% using A/B tests'}],
+        ats:true, light:false
+      });
+      save();
+    }
+  }
+
+  // Skills visual tokens
+  function renderSkillTokens(){
+    const tags = state.skills.map(s=>`<span class="tag">${escapeHtml(s)} <button title="Remove" data-kill="${escapeHtml(s)}">×</button></span>`).join('');
+    const html = tags + `<input id=\"skillInput\" type=\"text\" placeholder=\"Type skill and press Enter\"/>`;
+    document.getElementById('skillsBox').innerHTML = html;
+    const ni = document.getElementById('skillInput');
+    ni.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter'){ e.preventDefault(); addSkill(ni.value); }
+      if(e.key==='Backspace' && !ni.value && state.skills.length){ state.skills.pop(); render(); save(); renderSkillTokens(); }
+    });
+  }
+
+  //—— Load & start
+  seedIfEmpty();
+  load();
+  hydrateForm();
+  render();
+
+  // keep tags up-to-date after each render
+  const _render = render;
+  render = function(){ _render(); renderSkillTokens(); };
+  render();
+})();
+</script>
+</body>
+</html>
